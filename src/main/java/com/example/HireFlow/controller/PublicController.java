@@ -24,13 +24,13 @@ public class PublicController {
     private JobApplicationService jobApplicationService;
 
 @GetMapping
-    public ResponseEntity<?> getAllApplications(){
-    List<ApplicationResponse> all = jobApplicationService.getAll();
+    public ResponseEntity<?> getAllApplications(
+            @RequestParam(required = false) Status status,
+            @RequestParam(required = false) String keyword){
 
-    if (all != null && !all.isEmpty()) {
-        return new ResponseEntity<>(all, HttpStatus.OK);
-    }
-    return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+     return ResponseEntity.ok(jobApplicationService.getAll(status, keyword));
+
+
 }
 @PostMapping
     public ApplicationResponse createNewApplication(@Valid @RequestBody CreateApplicationRequest request){

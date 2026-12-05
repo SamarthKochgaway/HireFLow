@@ -35,8 +35,22 @@ public class JobApplicationService {
         return toResponse(jobApplicationRepo.save(application));
 
     }
-    public List<ApplicationResponse> getAll() {
-        return jobApplicationRepo.findAll().stream()
+    public List<ApplicationResponse> getAll(Status status, String keyword) {
+
+        String trimmed=(keyword==null)?null:keyword.trim();
+        List<JobApplication> applications;
+
+        if(trimmed!=null && !trimmed.isEmpty()){
+            applications = jobApplicationRepo.findByCompanyNameContainingIgnoreCaseOrJobTitleContainingIgnoreCase(trimmed,trimmed);
+        }
+        else if(status!=null){
+            applications = jobApplicationRepo.findByStatus(status);
+        }
+        else {
+            applications = jobApplicationRepo.findAll();
+        }
+
+        return applications.stream()
                 .map(this::toResponse)
                 .toList();
     }
