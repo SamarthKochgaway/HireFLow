@@ -14,7 +14,7 @@ public class CreateApplicationRequest {
     @NotBlank(message = "Job Title name cannot be blank")
     private String jobTitle;
     @NotBlank(message = "Username name cannot be blank")
-    private String UserName;
+    private String userName;
     @NotBlank(message = "Job post URL must not be blank")
     private String jobPostUrl;
     private LocalDate applicationDate = LocalDate.now();

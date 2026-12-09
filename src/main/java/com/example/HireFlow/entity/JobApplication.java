@@ -21,7 +21,7 @@ public class JobApplication {
     @NonNull
     private String jobTitle;
     @NonNull
-    private String UserName;
+    private String userName;
     @NonNull
     private String jobPostUrl;
 

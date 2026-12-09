@@ -9,6 +9,9 @@ import com.example.HireFlow.entity.JobApplication;
 import com.example.HireFlow.entity.Status;
 import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
@@ -19,6 +22,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.regex.Pattern;
 
 @Service
@@ -43,8 +47,10 @@ public class JobApplicationService {
 
     }
 
-    public List<ApplicationResponse>getAllApplications(Status status, String keyword){
-         Query query = new Query();
+    public List<ApplicationResponse>getAllApplications(Status status, String keyword,int page, int size, String sortBy, String direction){
+         Pageable pageable = buildPageable(page,size,sortBy,direction);
+
+        Query query = new Query();
          List<Criteria> conditions = new ArrayList<>();
          if(keyword!=null && !keyword.trim().isEmpty()){
              String safePattern = Pattern.quote(keyword.trim());
@@ -83,6 +89,7 @@ public class JobApplicationService {
         response.setApplicationDate(application.getApplicationDate());
         response.setStatus(application.getStatus());
         response.setUpdatedAt(application.getUpdatedAt());
+        response.setUserName(application.getUserName());
         return response;
     }
     public boolean deleteById(ObjectId id){
@@ -105,6 +112,26 @@ public class JobApplicationService {
 
      return toResponse(jobApplicationRepo.save(application));
 
+    }
+
+    private static final Set<String> ALLOWED_SORT_FIELDS =
+            Set.of("applicationDate", "updatedAt", "companyName", "status");
+
+    private Pageable buildPageable(int page, int size, String sortBy, String direction) {
+        if (!ALLOWED_SORT_FIELDS.contains(sortBy)) {
+            throw new IllegalArgumentException(
+                    "Invalid sortBy: " + sortBy + ". Allowed: " + ALLOWED_SORT_FIELDS);
+        }
+
+        Sort.Direction dir;
+        try {
+            dir = Sort.Direction.fromString(direction);
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException(
+                    "Invalid direction: " + direction + ". Use asc or desc");
+        }
+
+        return PageRequest.of(page, size, Sort.by(dir, sortBy));
     }
 
 }

@@ -26,9 +26,13 @@ public class PublicController {
 @GetMapping
     public ResponseEntity<?> getAllApplications(
             @RequestParam(required = false) Status status,
-            @RequestParam(required = false) String keyword){
+            @RequestParam(required = false) String keyword,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "applicationDate") String sortBy,
+            @RequestParam(defaultValue = "desc") String direction){
 
-     return ResponseEntity.ok(jobApplicationService.getAllApplications(status, keyword));
+     return ResponseEntity.ok(jobApplicationService.getAllApplications(status,keyword, page, size, sortBy, direction));
 
 
 }
