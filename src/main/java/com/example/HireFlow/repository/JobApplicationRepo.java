@@ -10,7 +10,6 @@ import java.util.List;
 public interface JobApplicationRepo extends MongoRepository<JobApplication,ObjectId>{
 
     List<JobApplication> findByStatus(Status status) ;
-    List<JobApplication> findByCompanyNameContainingIgnoreCaseOrJobTitleContainingIgnoreCase(String companyName, String jobTitle);
 
 
 }//ObjectId because we have mapped @Id to objectId

@@ -28,7 +28,7 @@ public class PublicController {
             @RequestParam(required = false) Status status,
             @RequestParam(required = false) String keyword){
 
-     return ResponseEntity.ok(jobApplicationService.getAll(status, keyword));
+     return ResponseEntity.ok(jobApplicationService.getAllApplications(status, keyword));
 
 
 }
