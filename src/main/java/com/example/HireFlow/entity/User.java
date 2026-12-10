@@ -24,6 +24,7 @@ private String name;
 @NonNull
 private String password;
 private LocalDateTime createdAt;
+public User(){}
 
 
 }

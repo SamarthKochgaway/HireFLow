@@ -1,6 +1,10 @@
 spring:
+  mongodb:
+    uri: mongodb://localhost:27017/hireflow
   data:
-   mongodb:
-     uri: mongodb://localhost:27017/hireflow
-#    database: hireflow
-     auto-index-creation: true
+    mongodb:
+      auto-index-creation: true
+
+jwt:
+  secret: ${JWT_SECRET:h+XYyxS4FLRJ84krYjnsuXvHOT1LaqWyDby4tBjf//E=}
+  expiration-ms: 86400000
