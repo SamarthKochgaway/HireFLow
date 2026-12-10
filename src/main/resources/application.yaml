@@ -1,5 +1,6 @@
 spring:
-  mongodb:
-    uri: mongodb://localhost:27017/hireflow
+  data:
+   mongodb:
+     uri: mongodb://localhost:27017/hireflow
 #    database: hireflow
-    auto-index-creation: true
+     auto-index-creation: true

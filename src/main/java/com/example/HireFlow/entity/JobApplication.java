@@ -5,6 +5,7 @@ import lombok.NoArgsConstructor;
 import lombok.NonNull;
 import org.bson.types.ObjectId;
 import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.time.LocalDate;
@@ -26,7 +27,9 @@ public class JobApplication {
     private String jobPostUrl;
 
     private LocalDate applicationDate = LocalDate.now();
+    @Indexed
     private Status status;
+
     private LocalDateTime updatedAt;
     private LocalDateTime interviewDate;
 

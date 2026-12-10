@@ -9,9 +9,7 @@ import com.example.HireFlow.entity.JobApplication;
 import com.example.HireFlow.entity.Status;
 import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.*;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
@@ -47,7 +45,7 @@ public class JobApplicationService {
 
     }
 
-    public List<ApplicationResponse>getAllApplications(Status status, String keyword,int page, int size, String sortBy, String direction){
+    public Page<ApplicationResponse>getAllApplications(Status status, String keyword, int page, int size, String sortBy, String direction){
          Pageable pageable = buildPageable(page,size,sortBy,direction);
 
         Query query = new Query();
@@ -58,7 +56,6 @@ public class JobApplicationService {
              conditions.add(new Criteria().orOperator(
                      Criteria.where("companyName").regex(safePattern,"i"),
                      Criteria.where("jobTitle").regex(safePattern,"i")
-
              ));
          }
         if(status!=null){
@@ -68,10 +65,13 @@ public class JobApplicationService {
             query.addCriteria(new Criteria().andOperator(
                     conditions.toArray(new Criteria[0])));
         }
+
+        long total = mongoTemplate.count(query, JobApplication.class);
+        query.with(pageable);
                List<JobApplication>results = mongoTemplate.find(query, JobApplication.class);
-               return results.stream()
-                       .map(this::toResponse).
-                       toList();
+
+               List<ApplicationResponse>responses = results.stream().map(this::toResponse).toList();
+          return new PageImpl<>(responses, pageable, total);
 
     }
 
