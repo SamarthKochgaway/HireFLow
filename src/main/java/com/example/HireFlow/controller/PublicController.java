@@ -5,6 +5,7 @@ import com.example.HireFlow.dto.CreateApplicationRequest;
 import com.example.HireFlow.dto.UpdateStatusRequest;
 import com.example.HireFlow.entity.JobApplication;
 import com.example.HireFlow.entity.Status;
+import com.example.HireFlow.exception.ApplicationNotFound;
 import com.example.HireFlow.service.JobApplicationService;
 import jakarta.validation.Valid;
 import org.bson.types.ObjectId;
@@ -42,26 +43,17 @@ public class PublicController {
     return jobApplicationService.create(request);
 }
 
-@GetMapping("id/{myId}")
-
-    public ResponseEntity<?> getById(@PathVariable ObjectId myId){
-
-    Optional<ApplicationResponse> byId = jobApplicationService.getById(myId);
-
-    if(byId.isPresent()){
-        return new ResponseEntity<>(byId.get(),HttpStatus.OK);
+@GetMapping("/id/{myId}")
+public ResponseEntity<ApplicationResponse> getById(@PathVariable ObjectId myId) {
+        return jobApplicationService.getById(myId)
+                .map(ResponseEntity::ok)
+                .orElseThrow(() -> new ApplicationNotFound("Application not found with id " + myId));
     }
-    else {
-        return new ResponseEntity<>(byId.get(),HttpStatus.NOT_FOUND);
-    }
-}
+
 @DeleteMapping("id/{myId}")
 public ResponseEntity<?> deletebyId(@PathVariable ObjectId myId) {
-    if (jobApplicationService.deleteById(myId)) {
+    jobApplicationService.deleteById(myId);
         return ResponseEntity.noContent().build();
-    } else {
-        return ResponseEntity.notFound().build();
-    }
 
 }
 

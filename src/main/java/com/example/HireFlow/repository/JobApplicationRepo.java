@@ -6,10 +6,10 @@ import org.bson.types.ObjectId;
 import org.springframework.data.mongodb.repository.MongoRepository;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface JobApplicationRepo extends MongoRepository<JobApplication,ObjectId>{
 
     List<JobApplication> findByStatus(Status status) ;
-
-
-}//ObjectId because we have mapped @Id to objectId
+    Optional<JobApplication> findByIdAndUserId(ObjectId id, String userId);
+}

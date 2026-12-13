@@ -13,6 +13,7 @@ import org.springframework.data.domain.*;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -36,11 +37,11 @@ public class JobApplicationService {
         application.setJobTitle(request.getJobTitle());
         application.setCompanyName(request.getCompanyName());
         application.setJobPostUrl(request.getJobPostUrl());
-        application.setUserName(request.getUserName());
         application.setApplicationDate(
                 request.getApplicationDate() != null ? request.getApplicationDate() : LocalDate.now());
         application.setStatus(Status.APPLIED);
         application.setUpdatedAt(LocalDateTime.now());
+        application.setUserId(currentUserId());
         return toResponse(jobApplicationRepo.save(application));
 
     }
@@ -50,6 +51,7 @@ public class JobApplicationService {
 
         Query query = new Query();
          List<Criteria> conditions = new ArrayList<>();
+         conditions.add(Criteria.where("userId").is(currentUserId()));
          if(keyword!=null && !keyword.trim().isEmpty()){
              String safePattern = Pattern.quote(keyword.trim());
 
@@ -77,7 +79,7 @@ public class JobApplicationService {
 
 
     public Optional<ApplicationResponse> getById(ObjectId id) {
-        return jobApplicationRepo.findById(id).map(this::toResponse);
+        return jobApplicationRepo.findByIdAndUserId(id,currentUserId()).map(this::toResponse);
     }
 
     private ApplicationResponse toResponse(JobApplication application) {
@@ -89,18 +91,17 @@ public class JobApplicationService {
         response.setApplicationDate(application.getApplicationDate());
         response.setStatus(application.getStatus());
         response.setUpdatedAt(application.getUpdatedAt());
-        response.setUserName(application.getUserName());
         return response;
     }
-    public boolean deleteById(ObjectId id){
-        if(!jobApplicationRepo.existsById(id)) {return false ;}
-        jobApplicationRepo.deleteById(id);
-         return true;
+    public void deleteById(ObjectId id){
+        JobApplication application = jobApplicationRepo.findByIdAndUserId(id, currentUserId())
+                .orElseThrow(() -> new ApplicationNotFound("Application not found with id " + id));
+        jobApplicationRepo.delete(application);
     }
 
     public ApplicationResponse updatedStatus(ObjectId id, Status newStatus){
 
-     JobApplication application = jobApplicationRepo.findById(id)
+     JobApplication application = jobApplicationRepo.findByIdAndUserId(id,currentUserId())
              .orElseThrow(()-> new ApplicationNotFound("Application not found with id"+ id));
 
      Status current = application.getStatus();
@@ -132,6 +133,11 @@ public class JobApplicationService {
         }
 
         return PageRequest.of(page, size, Sort.by(dir, sortBy));
+    }
+
+    private String currentUserId(){
+        return SecurityContextHolder.getContext().getAuthentication().getName();
+
     }
 
 }

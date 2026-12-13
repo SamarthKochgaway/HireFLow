@@ -12,7 +12,6 @@ public class ApplicationResponse {
     private ObjectId id;
     private String companyName;
     private String jobTitle;
-    private String userName;
     private String jobPostUrl;
     private LocalDate applicationDate = LocalDate.now();
     private Status status;
