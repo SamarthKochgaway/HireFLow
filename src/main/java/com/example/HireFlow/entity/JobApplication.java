@@ -11,6 +11,8 @@ import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Document(collection = "job_application")
 @CompoundIndex(def="{'userId' : 1,'status': 1}")
@@ -35,6 +37,7 @@ public class JobApplication {
     private LocalDateTime interviewDate;
     private String userId;
 
+    private List<Note> notes = new ArrayList<>();
 
 }
 

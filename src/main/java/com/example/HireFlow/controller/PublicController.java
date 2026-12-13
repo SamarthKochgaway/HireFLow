@@ -1,9 +1,8 @@
 package com.example.HireFlow.controller;
 
-import com.example.HireFlow.dto.ApplicationResponse;
-import com.example.HireFlow.dto.CreateApplicationRequest;
-import com.example.HireFlow.dto.UpdateStatusRequest;
+import com.example.HireFlow.dto.*;
 import com.example.HireFlow.entity.JobApplication;
+import com.example.HireFlow.entity.Note;
 import com.example.HireFlow.entity.Status;
 import com.example.HireFlow.exception.ApplicationNotFound;
 import com.example.HireFlow.service.JobApplicationService;
@@ -25,46 +24,58 @@ public class PublicController {
     @Autowired
     private JobApplicationService jobApplicationService;
 
-@GetMapping
+    @GetMapping
     public ResponseEntity<Page<ApplicationResponse>> getAllApplications(
             @RequestParam(required = false) Status status,
             @RequestParam(required = false) String keyword,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(defaultValue = "applicationDate") String sortBy,
-            @RequestParam(defaultValue = "desc") String direction){
+            @RequestParam(defaultValue = "desc") String direction) {
 
-     return ResponseEntity.ok(jobApplicationService.getAllApplications(status,keyword, page, size, sortBy, direction));
+        return ResponseEntity.ok(jobApplicationService.getAllApplications(status, keyword, page, size, sortBy, direction));
 
 
-}
-@PostMapping
-    public ApplicationResponse createNewApplication(@Valid @RequestBody CreateApplicationRequest request){
-    return jobApplicationService.create(request);
-}
+    }
 
-@GetMapping("/id/{myId}")
-public ResponseEntity<ApplicationResponse> getById(@PathVariable ObjectId myId) {
+    @PostMapping
+    public ApplicationResponse createNewApplication(@Valid @RequestBody CreateApplicationRequest request) {
+        return jobApplicationService.create(request);
+    }
+
+    @GetMapping("/id/{myId}")
+    public ResponseEntity<ApplicationResponse> getById(@PathVariable ObjectId myId) {
         return jobApplicationService.getById(myId)
                 .map(ResponseEntity::ok)
                 .orElseThrow(() -> new ApplicationNotFound("Application not found with id " + myId));
     }
 
-@DeleteMapping("id/{myId}")
-public ResponseEntity<?> deletebyId(@PathVariable ObjectId myId) {
-    jobApplicationService.deleteById(myId);
+    @DeleteMapping("id/{myId}")
+    public ResponseEntity<?> deletebyId(@PathVariable ObjectId myId) {
+        jobApplicationService.deleteById(myId);
         return ResponseEntity.noContent().build();
-
-}
-
-@PatchMapping("id/{myId}/status")
-    public ResponseEntity<ApplicationResponse>updateStatus(@PathVariable ObjectId myId,@Valid @RequestBody UpdateStatusRequest request ){
-
-        ApplicationResponse updated = jobApplicationService.updatedStatus(myId, request.getStatus());
-        return ResponseEntity.ok(updated);
-
 
     }
 
+    @PatchMapping("id/{myId}/status")
+    public ResponseEntity<ApplicationResponse> updateStatus(@PathVariable ObjectId myId, @Valid @RequestBody UpdateStatusRequest request) {
+
+        ApplicationResponse updated = jobApplicationService.updatedStatus(myId, request.getStatus());
+        return ResponseEntity.ok(updated);
+    }
+
+
+    @PostMapping("id/{myId}/notes")
+    public ResponseEntity<ApplicationResponse> createNewNote(@PathVariable ObjectId myId, @Valid @RequestBody CreateNoteRequest request) {
+
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(jobApplicationService.addNote(myId, request));
+    }
+
+    @DeleteMapping("/id/{myId}/notes/{noteId}")
+    public ResponseEntity<Void> deleteNote(@PathVariable ObjectId myId, @PathVariable String noteId) {
+        jobApplicationService.deleteNote(myId, noteId);
+        return ResponseEntity.noContent().build();
+    }
 
 }

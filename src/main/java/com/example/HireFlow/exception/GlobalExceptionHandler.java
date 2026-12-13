@@ -39,6 +39,10 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleInvalidCredentials(InvalidCredentialsException ex) {
         return build(HttpStatus.UNAUTHORIZED, ex.getMessage());
     }
+    @ExceptionHandler(NoteNotFound.class)
+    public ResponseEntity<ErrorResponse> handleNoteNotFound(NoteNotFound ex) {
+        return build(HttpStatus.NOT_FOUND, ex.getMessage());
+    }
 
     private ResponseEntity<ErrorResponse> build(HttpStatus status, String message) {
         ErrorResponse body = new ErrorResponse(status.value(), message, LocalDateTime.now());

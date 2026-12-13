@@ -2,8 +2,12 @@ package com.example.HireFlow.service;
 
 import com.example.HireFlow.dto.ApplicationResponse;
 import com.example.HireFlow.dto.CreateApplicationRequest;
+import com.example.HireFlow.dto.CreateNoteRequest;
+import com.example.HireFlow.dto.NoteResponse;
+import com.example.HireFlow.entity.Note;
 import com.example.HireFlow.exception.ApplicationNotFound;
 import com.example.HireFlow.exception.InvalidStatusTransition;
+import com.example.HireFlow.exception.NoteNotFound;
 import com.example.HireFlow.repository.JobApplicationRepo;
 import com.example.HireFlow.entity.JobApplication;
 import com.example.HireFlow.entity.Status;
@@ -18,11 +22,10 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 import java.util.regex.Pattern;
+
+import com.example.HireFlow.entity.Note;
 
 @Service
 public class JobApplicationService {
@@ -91,6 +94,12 @@ public class JobApplicationService {
         response.setApplicationDate(application.getApplicationDate());
         response.setStatus(application.getStatus());
         response.setUpdatedAt(application.getUpdatedAt());
+        List<NoteResponse> notes = application.getNotes() == null
+                ? List.of()
+                : application.getNotes().stream()
+                .map(n -> new NoteResponse(n.getContent(), n.getId(), n.getCreatedAt()))
+                .toList();
+        response.setNotes(notes);
         return response;
     }
     public void deleteById(ObjectId id){
@@ -138,6 +147,38 @@ public class JobApplicationService {
     private String currentUserId(){
         return SecurityContextHolder.getContext().getAuthentication().getName();
 
+    }
+
+    public ApplicationResponse addNote(ObjectId applicationId, CreateNoteRequest request) {
+        JobApplication application = jobApplicationRepo.findByIdAndUserId(applicationId, currentUserId())
+                .orElseThrow(() -> new ApplicationNotFound("Application not found with id " + applicationId));
+
+        Note note = new Note();
+        note.setId(UUID.randomUUID().toString());
+        note.setContent(request.content().trim());
+        note.setCreatedAt(LocalDateTime.now());
+
+        if (application.getNotes() == null) {
+            application.setNotes(new ArrayList<>());
+        }
+        application.getNotes().add(note);
+        application.setUpdatedAt(LocalDateTime.now());
+
+        return toResponse(jobApplicationRepo.save(application));
+    }
+
+    public void deleteNote(ObjectId applicationId, String noteId) {
+        JobApplication application = jobApplicationRepo.findByIdAndUserId(applicationId, currentUserId())
+                .orElseThrow(() -> new ApplicationNotFound("Application not found with id " + applicationId));
+
+        boolean removed = application.getNotes() != null
+                && application.getNotes().removeIf(n -> n.getId().equals(noteId));
+
+        if (!removed) {
+            throw new NoteNotFound("Note not found with id " + noteId);
+        }
+        application.setUpdatedAt(LocalDateTime.now());
+        jobApplicationRepo.save(application);
     }
 
 }

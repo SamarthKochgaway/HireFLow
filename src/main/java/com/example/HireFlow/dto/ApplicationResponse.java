@@ -6,6 +6,8 @@ import org.bson.types.ObjectId;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Data
 public class ApplicationResponse {
@@ -17,4 +19,5 @@ public class ApplicationResponse {
     private Status status;
     private LocalDateTime updatedAt;
     private LocalDateTime interviewDate;
+    private List<NoteResponse>notes;
 }
