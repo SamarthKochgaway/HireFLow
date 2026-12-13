@@ -78,4 +78,9 @@ public class PublicController {
         return ResponseEntity.noContent().build();
     }
 
+    @GetMapping("/stats")
+    public ResponseEntity<StatsResponse> getStats() {
+        return ResponseEntity.ok(jobApplicationService.getStats());
+    }
+
 }

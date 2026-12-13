@@ -1,9 +1,6 @@
 package com.example.HireFlow.service;
 
-import com.example.HireFlow.dto.ApplicationResponse;
-import com.example.HireFlow.dto.CreateApplicationRequest;
-import com.example.HireFlow.dto.CreateNoteRequest;
-import com.example.HireFlow.dto.NoteResponse;
+import com.example.HireFlow.dto.*;
 import com.example.HireFlow.entity.Note;
 import com.example.HireFlow.exception.ApplicationNotFound;
 import com.example.HireFlow.exception.InvalidStatusTransition;
@@ -15,6 +12,7 @@ import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.*;
 import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.aggregation.Aggregation;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -179,6 +177,34 @@ public class JobApplicationService {
         }
         application.setUpdatedAt(LocalDateTime.now());
         jobApplicationRepo.save(application);
+    }
+
+    public StatsResponse getStats() {
+        String userId = currentUserId();
+
+        Aggregation aggregation = Aggregation.newAggregation(
+                Aggregation.match(Criteria.where("userId").is(userId)),
+                Aggregation.group("status").count().as("count")
+        );
+        List<StatusCount> counts = mongoTemplate
+                .aggregate(aggregation, JobApplication.class, StatusCount.class)
+                .getMappedResults();
+
+        Map<String, Long> byStatus = new LinkedHashMap<>();
+        for (Status s : Status.values()) {
+            byStatus.put(s.name(), 0L);
+        }
+        for (StatusCount c : counts) {
+            byStatus.put(c.id(), c.count());
+        }
+        long total = byStatus.values().stream().mapToLong(Long::longValue).sum();
+
+        LocalDateTime now = LocalDateTime.now();
+        Query upcoming = new Query(Criteria.where("userId").is(userId)
+                .and("interviewDate").gte(now).lte(now.plusDays(7)));
+        long upcomingInterviews = mongoTemplate.count(upcoming, JobApplication.class);
+
+        return new StatsResponse(total, byStatus, upcomingInterviews);
     }
 
 }
