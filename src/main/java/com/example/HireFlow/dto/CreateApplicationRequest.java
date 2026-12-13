@@ -5,6 +5,7 @@ import lombok.Data;
 import lombok.NonNull;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Data
 public class CreateApplicationRequest {
@@ -13,7 +14,8 @@ public class CreateApplicationRequest {
     private String companyName;
     @NotBlank(message = "Job Title name cannot be blank")
     private String jobTitle;
-    @NotBlank(message = "Username name cannot be blank")
+    @NotBlank(message = "Job post URL cannot be blank")
     private String jobPostUrl;
     private LocalDate applicationDate = LocalDate.now();
+    private LocalDateTime interviewDate;
 }

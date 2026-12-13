@@ -2,7 +2,6 @@ package com.example.HireFlow.dto;
 
 import com.example.HireFlow.entity.Status;
 import lombok.Data;
-import org.bson.types.ObjectId;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -11,7 +10,7 @@ import java.util.List;
 
 @Data
 public class ApplicationResponse {
-    private ObjectId id;
+    private String id;
     private String companyName;
     private String jobTitle;
     private String jobPostUrl;

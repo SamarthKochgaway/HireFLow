@@ -42,6 +42,7 @@ public class JobApplicationService {
                 request.getApplicationDate() != null ? request.getApplicationDate() : LocalDate.now());
         application.setStatus(Status.APPLIED);
         application.setUpdatedAt(LocalDateTime.now());
+        application.setInterviewDate(request.getInterviewDate());
         application.setUserId(currentUserId());
         return toResponse(jobApplicationRepo.save(application));
 
@@ -85,7 +86,7 @@ public class JobApplicationService {
 
     private ApplicationResponse toResponse(JobApplication application) {
         ApplicationResponse response = new ApplicationResponse();
-        response.setId(application.getId());
+        response.setId(application.getId() != null ? application.getId().toHexString() : null);
         response.setCompanyName(application.getCompanyName());
         response.setJobTitle(application.getJobTitle());
         response.setJobPostUrl(application.getJobPostUrl());
