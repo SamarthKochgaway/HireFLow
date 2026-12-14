@@ -120,6 +120,9 @@ textarea { resize: vertical; min-height: 70px; }
 .table tbody tr:hover { background: #f7f8fc; }
 .table tbody tr:last-child td { border-bottom: none; }
 .company { font-weight: 600; }
+.table td { overflow-wrap: anywhere; max-width: 260px; }
+.modal-head h2 { overflow-wrap: anywhere; padding-right: 12px; }
+.status-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .empty { padding: 40px; text-align: center; color: var(--muted); }
 
 /* ---------- Status badges ---------- */

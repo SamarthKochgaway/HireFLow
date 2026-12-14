@@ -39,8 +39,8 @@ public class PublicController {
     }
 
     @PostMapping
-    public ApplicationResponse createNewApplication(@Valid @RequestBody CreateApplicationRequest request) {
-        return jobApplicationService.create(request);
+    public ResponseEntity<ApplicationResponse> createNewApplication(@Valid @RequestBody CreateApplicationRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(jobApplicationService.create(request));
     }
 
     @GetMapping("/id/{myId}")

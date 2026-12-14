@@ -19,4 +19,5 @@ public class ApplicationResponse {
     private LocalDateTime updatedAt;
     private LocalDateTime interviewDate;
     private List<NoteResponse>notes;
+    private List<Status> allowedNextStatuses;
 }

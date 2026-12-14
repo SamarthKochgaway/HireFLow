@@ -26,8 +26,7 @@ public class JobApplication {
     @NonNull
     private String jobTitle;
 
-    @NonNull
-    private String jobPostUrl;
+    private String jobPostUrl;   // optional
 
     private LocalDate applicationDate = LocalDate.now();
     @Indexed

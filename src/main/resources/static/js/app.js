@@ -100,6 +100,13 @@ function formatDate(value) {
   return d.toLocaleString(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 }
 
+// Today's date as YYYY-MM-DD in the user's own timezone
+function localToday() {
+  const d = new Date();
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
 function badge(status) {
   return `<span class="badge badge-${esc(status)}">${esc(status)}</span>`;
 }
@@ -238,10 +245,16 @@ async function handleAdd(e) {
   const body = {
     companyName: f.companyName.value.trim(),
     jobTitle: f.jobTitle.value.trim(),
-    jobPostUrl: f.jobPostUrl.value.trim(),
   };
+  if (f.jobPostUrl.value.trim()) body.jobPostUrl = f.jobPostUrl.value.trim();
   if (f.applicationDate.value) body.applicationDate = f.applicationDate.value;
   if (f.interviewDate.value) body.interviewDate = f.interviewDate.value;
+
+  // Same rule as the backend: no interview before the application date
+  if (body.interviewDate && body.applicationDate && body.interviewDate.slice(0, 10) < body.applicationDate) {
+    toast('Interview date cannot be before the application date', true);
+    return;
+  }
 
   try {
     await api('/applications', { method: 'POST', body });
@@ -279,14 +292,12 @@ function renderDetail(a) {
     </div>
 
     <div class="detail-section">
-      <h3>Change status</h3>
-      <div class="inline">
-        <select id="new-status">
-          ${STATUSES.map((s) => `<option value="${s}" ${s === a.status ? 'selected' : ''}>${s}</option>`).join('')}
-        </select>
-        <button id="save-status" class="btn btn-primary">Update</button>
-      </div>
-      <small class="muted">Only allowed transitions are accepted (e.g. APPLIED → INTERVIEW).</small>
+      <h3>Move to</h3>
+      ${(a.allowedNextStatuses || []).length === 0
+        ? '<p class="muted">This application is in a final state. No further status changes.</p>'
+        : `<div class="status-actions">
+            ${a.allowedNextStatuses.map((s) => `<button class="btn btn-ghost" data-move-to="${esc(s)}">${badge(s)}</button>`).join('')}
+           </div>`}
     </div>
 
     <div class="detail-section">
@@ -322,8 +333,9 @@ async function reloadDetail() {
 async function handleDetailClick(e) {
   const id = state.currentId;
 
-  if (e.target.id === 'save-status') {
-    const status = $('#new-status').value;
+  const moveBtn = e.target.closest('[data-move-to]');
+  if (moveBtn) {
+    const status = moveBtn.dataset.moveTo;
     try {
       const updated = await api(`/applications/id/${encodeURIComponent(id)}/status`, { method: 'PATCH', body: { status } });
       renderDetail(updated);
@@ -332,7 +344,7 @@ async function handleDetailClick(e) {
     } catch (err) { toast(err.message, true); }
   }
 
-  const noteId = e.target.dataset.deleteNote;
+  const noteId = e.target.closest('[data-delete-note]')?.dataset.deleteNote;
   if (noteId) {
     try {
       await api(`/applications/id/${encodeURIComponent(id)}/notes/${encodeURIComponent(noteId)}`, { method: 'DELETE' });
@@ -410,8 +422,16 @@ function init() {
 
   // Add modal
   $('#open-add').addEventListener('click', () => {
-    $('#add-form').applicationDate.value = new Date().toISOString().slice(0, 10);
+    const form = $('#add-form');
+    const today = localToday();
+    form.applicationDate.value = today;
+    form.applicationDate.max = today;              // no future application dates
+    form.interviewDate.min = today + 'T00:00';     // interview not before applying
     openModal('modal-add');
+  });
+  // Keep the interview picker's minimum in sync with the chosen application date
+  $('#add-form').applicationDate.addEventListener('change', (e) => {
+    $('#add-form').interviewDate.min = e.target.value ? e.target.value + 'T00:00' : '';
   });
   $('#add-form').addEventListener('submit', handleAdd);
 

@@ -59,12 +59,10 @@
         <select id="sort-by">
           <option value="applicationDate">Sort: Applied date</option>
           <option value="updatedAt">Sort: Last updated</option>
-          <option value="companyName">Sort: Company</option>
-          <option value="status">Sort: Status</option>
         </select>
         <select id="sort-dir">
-          <option value="desc">Newest / Z→A</option>
-          <option value="asc">Oldest / A→Z</option>
+          <option value="desc">Newest first</option>
+          <option value="asc">Oldest first</option>
         </select>
         <button id="open-add" class="btn btn-primary">+ Add application</button>
       </section>
@@ -106,9 +104,9 @@
         <button class="icon-btn" data-close="modal-add" aria-label="Close">✕</button>
       </div>
       <form id="add-form" class="form">
-        <label>Company <input type="text" name="companyName" required></label>
-        <label>Job title <input type="text" name="jobTitle" required></label>
-        <label>Job post URL <input type="url" name="jobPostUrl" required placeholder="https://…"></label>
+        <label>Company <input type="text" name="companyName" required maxlength="100"></label>
+        <label>Job title <input type="text" name="jobTitle" required maxlength="100"></label>
+        <label>Job post URL (optional) <input type="url" name="jobPostUrl" maxlength="2048" placeholder="https://…"></label>
         <div class="row">
           <label>Applied on <input type="date" name="applicationDate"></label>
           <label>Interview (optional) <input type="datetime-local" name="interviewDate"></label>
