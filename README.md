@@ -3,13 +3,13 @@
 A job application tracker with a REST API built in **Java + Spring Boot + MongoDB**.
 Each user signs up, logs their applications, moves them through a hiring pipeline, keeps notes, and sees their stats, with every user's data kept private.
 
-**Live demo:** _coming soon_ · **API docs:** `/swagger-ui.html`
+**Live demo:** https://hireflow-9dbs.onrender.com · **API docs:** `/swagger-ui.html`
 
 > Hosted on a free tier: the first request after a period of inactivity can take 30–60 seconds while the server wakes up.
 
-<!-- Screenshots: add dashboard + detail view images here, e.g. ![Dashboard](docs/dashboard.png) -->
-
----
+<img width="959" height="475" alt="Login page" src="https://github.com/user-attachments/assets/1a833340-0ade-4499-8e4a-5b76c8901490" />
+<img width="948" height="479" alt="HireFlow dashboard" src="https://github.com/user-attachments/assets/e2862aab-82a5-4043-aff7-ec9c7654772b" />
+<img width="936" height="479" alt="Application details" src="https://github.com/user-attachments/assets/f0fdd194-28fb-476d-a5e3-97171dae4ae5" />
 
 ## Features
 
@@ -94,7 +94,7 @@ Open `http://localhost:8080/` for the app and `http://localhost:8080/swagger-ui.
 | `JWT_EXPIRATION_MS` | Token lifetime | `86400000` (24 h) |
 | `PORT` | HTTP port | `8080` |
 
-Generate a production secret with `openssl rand -base64 32`. Never commit real secrets.
+Generate a production secret with `openssl rand -base64 32`.
 
 ## Running with Docker
 
@@ -106,10 +106,3 @@ docker run -p 8080:8080 \
   hireflow
 ```
 
-## Roadmap
-
-- Refresh tokens (short-lived access tokens + revocable refresh tokens)
-- Edit application details (company, title, link)
-- AI-generated interview prep plan from your notes
-- Integration tests with Testcontainers
-- Cursor-based pagination for large lists
