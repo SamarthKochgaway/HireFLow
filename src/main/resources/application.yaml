@@ -1,10 +1,16 @@
+server:
+  # Render (and most hosts) tell the app which port to use via PORT
+  port: ${PORT:8080}
+
 spring:
   mongodb:
-    uri: mongodb://localhost:27017/hireflow
+    # Local MongoDB by default; on Render this is set to the Atlas connection string
+    uri: ${MONGODB_URI:mongodb://localhost:27017/hireflow}
   data:
     mongodb:
       auto-index-creation: true
 
 jwt:
+  # Dev-only default. Production uses a different secret set as JWT_SECRET.
   secret: ${JWT_SECRET:h+XYyxS4FLRJ84krYjnsuXvHOT1LaqWyDby4tBjf//E=}
-  expiration-ms: 86400000
+  expiration-ms: ${JWT_EXPIRATION_MS:86400000}

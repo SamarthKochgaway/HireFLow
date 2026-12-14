@@ -35,6 +35,8 @@ public class SecurityConfig {
                         .requestMatchers("/auth/**", "/error").permitAll()
                         // frontend files served from src/main/resources/static
                         .requestMatchers("/", "/index.html", "/css/**", "/js/**", "/favicon.ico").permitAll()
+                        // API docs (Swagger UI)
+                        .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .anyRequest().authenticated()
                 )
 
