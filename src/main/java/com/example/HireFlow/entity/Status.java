@@ -1,7 +1,7 @@
 package com.example.HireFlow.entity;
 
-import static com.mongodb.assertions.Assertions.assertFalse;
-import static com.mongodb.assertions.Assertions.assertTrue;
+import java.util.Arrays;
+import java.util.List;
 
 public enum Status {
     APPLIED,
@@ -10,6 +10,12 @@ public enum Status {
     ACCEPTED,
     REJECTED,
     CLOSED;
+
+    // All statuses this one is allowed to move to, based on canMoveto().
+    // Sent to the frontend so it only offers valid transitions.
+    public List<Status> allowedNext() {
+        return Arrays.stream(values()).filter(this::canMoveto).toList();
+    }
 
     public boolean canMoveto(Status next){
 

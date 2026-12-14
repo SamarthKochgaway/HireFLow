@@ -8,7 +8,6 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.time.LocalDateTime;
-import java.util.Map;
 import java.util.stream.Collectors;
 
 @RestControllerAdvice
@@ -39,6 +38,10 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleInvalidCredentials(InvalidCredentialsException ex) {
         return build(HttpStatus.UNAUTHORIZED, ex.getMessage());
     }
+    @ExceptionHandler(DuplicateApplication.class)
+    public ResponseEntity<ErrorResponse> handleDuplicateApplication(DuplicateApplication ex) {
+        return build(HttpStatus.CONFLICT, ex.getMessage());
+    }
     @ExceptionHandler(NoteNotFound.class)
     public ResponseEntity<ErrorResponse> handleNoteNotFound(NoteNotFound ex) {
         return build(HttpStatus.NOT_FOUND, ex.getMessage());
@@ -50,7 +53,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<Map<String, String>> handleIllegalArgument(IllegalArgumentException ex) {
-        return ResponseEntity.badRequest().body(Map.of("error", ex.getMessage()));
+    public ResponseEntity<ErrorResponse> handleIllegalArgument(IllegalArgumentException ex) {
+        return build(HttpStatus.BAD_REQUEST, ex.getMessage());
     }
 }

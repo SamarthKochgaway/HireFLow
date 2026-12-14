@@ -3,6 +3,7 @@ package com.example.HireFlow.service;
 import com.example.HireFlow.dto.*;
 import com.example.HireFlow.entity.Note;
 import com.example.HireFlow.exception.ApplicationNotFound;
+import com.example.HireFlow.exception.DuplicateApplication;
 import com.example.HireFlow.exception.InvalidStatusTransition;
 import com.example.HireFlow.exception.NoteNotFound;
 import com.example.HireFlow.repository.JobApplicationRepo;
@@ -23,8 +24,6 @@ import java.time.LocalDateTime;
 import java.util.*;
 import java.util.regex.Pattern;
 
-import com.example.HireFlow.entity.Note;
-
 @Service
 public class JobApplicationService {
 
@@ -34,18 +33,43 @@ public class JobApplicationService {
     private MongoTemplate mongoTemplate;
 
     public ApplicationResponse create(CreateApplicationRequest request){
+        String userId = currentUserId();
+        String companyName = request.getCompanyName().trim();
+        String jobTitle = request.getJobTitle().trim();
+        String jobPostUrl = (request.getJobPostUrl() == null || request.getJobPostUrl().isBlank())
+                ? null : request.getJobPostUrl().trim();
+        LocalDate appliedOn = request.getApplicationDate() != null ? request.getApplicationDate() : LocalDate.now();
+
+        // An interview can't happen before you applied
+        if (request.getInterviewDate() != null
+                && request.getInterviewDate().toLocalDate().isBefore(appliedOn)) {
+            throw new IllegalArgumentException("Interview date cannot be before the application date");
+        }
+
+        // Same user + same company + same job title (ignoring case) = duplicate
+        if (isDuplicate(userId, companyName, jobTitle)) {
+            throw new DuplicateApplication(companyName, jobTitle);
+        }
+
         JobApplication application = new JobApplication();
-        application.setJobTitle(request.getJobTitle());
-        application.setCompanyName(request.getCompanyName());
-        application.setJobPostUrl(request.getJobPostUrl());
-        application.setApplicationDate(
-                request.getApplicationDate() != null ? request.getApplicationDate() : LocalDate.now());
+        application.setJobTitle(jobTitle);
+        application.setCompanyName(companyName);
+        application.setJobPostUrl(jobPostUrl);
+        application.setApplicationDate(appliedOn);
         application.setStatus(Status.APPLIED);
         application.setUpdatedAt(LocalDateTime.now());
         application.setInterviewDate(request.getInterviewDate());
-        application.setUserId(currentUserId());
+        application.setUserId(userId);
         return toResponse(jobApplicationRepo.save(application));
 
+    }
+
+    private boolean isDuplicate(String userId, String companyName, String jobTitle) {
+        // ^...$ = exact match, "i" = case-insensitive, Pattern.quote = treat user text literally
+        Query query = new Query(Criteria.where("userId").is(userId)
+                .and("companyName").regex("^" + Pattern.quote(companyName) + "$", "i")
+                .and("jobTitle").regex("^" + Pattern.quote(jobTitle) + "$", "i"));
+        return mongoTemplate.exists(query, JobApplication.class);
     }
 
     public Page<ApplicationResponse>getAllApplications(Status status, String keyword, int page, int size, String sortBy, String direction){
@@ -93,6 +117,9 @@ public class JobApplicationService {
         response.setApplicationDate(application.getApplicationDate());
         response.setStatus(application.getStatus());
         response.setUpdatedAt(application.getUpdatedAt());
+        response.setInterviewDate(application.getInterviewDate());
+        response.setAllowedNextStatuses(
+                application.getStatus() != null ? application.getStatus().allowedNext() : List.of());
         List<NoteResponse> notes = application.getNotes() == null
                 ? List.of()
                 : application.getNotes().stream()
@@ -110,7 +137,7 @@ public class JobApplicationService {
     public ApplicationResponse updatedStatus(ObjectId id, Status newStatus){
 
      JobApplication application = jobApplicationRepo.findByIdAndUserId(id,currentUserId())
-             .orElseThrow(()-> new ApplicationNotFound("Application not found with id"+ id));
+             .orElseThrow(()-> new ApplicationNotFound("Application not found with id " + id));
 
      Status current = application.getStatus();
      if(!current.canMoveto(newStatus)) {
@@ -124,7 +151,7 @@ public class JobApplicationService {
     }
 
     private static final Set<String> ALLOWED_SORT_FIELDS =
-            Set.of("applicationDate", "updatedAt", "companyName", "status");
+            Set.of("applicationDate", "updatedAt");
 
     private Pageable buildPageable(int page, int size, String sortBy, String direction) {
         if (!ALLOWED_SORT_FIELDS.contains(sortBy)) {
